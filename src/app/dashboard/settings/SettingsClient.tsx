@@ -158,15 +158,10 @@ export default function SettingsClient({
 
   return (
     <div className="max-w-4xl mx-auto space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1 border-b dark:border-slate-800/80 border-slate-200">
-        <div>
-          <h1 className="text-xl font-bold dark:text-white text-slate-900 tracking-tight">
-            {t('settings_title')}
-          </h1>
-          <p className="text-xs dark:text-slate-400 text-slate-500 mt-0.5">
-            {t('settings_subtitle')}
-          </p>
-        </div>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b dark:border-slate-800/80 border-slate-200">
+        <h1 className="h-page">
+          {t('settings_title')}
+        </h1>
         <a
           href="/dashboard"
           className="self-start px-3 py-1.5 dark:bg-slate-900 bg-white dark:hover:bg-slate-800 hover:bg-slate-50 dark:border-slate-800 border-slate-200 border rounded-lg text-xs font-semibold dark:text-slate-200 text-slate-700 transition"
