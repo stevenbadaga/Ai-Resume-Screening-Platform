@@ -37,6 +37,60 @@ const globalForPrisma = global as unknown as {
   pgPool: Pool;
 };
 
+const READ_ONLY_OPERATIONS = new Set([
+  'findUnique',
+  'findUniqueOrThrow',
+  'findFirst',
+  'findFirstOrThrow',
+  'findMany',
+  'count',
+  'aggregate',
+  'groupBy',
+]);
+
+function isTransientConnectionError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const code = (err as { code?: unknown }).code;
+  if (code === 'P1017' || code === 'P1001' || code === 'ECONNRESET' || code === 'ETIMEDOUT') {
+    return true;
+  }
+  const message = String((err as { message?: unknown }).message ?? '');
+  return (
+    message.includes('Server has closed the connection') ||
+    message.includes('Connection terminated unexpectedly') ||
+    message.includes('Connection terminated due to connection timeout') ||
+    message.includes('ECONNRESET')
+  );
+}
+
+function withConnectionRetry(client: PrismaClient): PrismaClient {
+  return client.$extends({
+    query: {
+      $allModels: {
+        async $allOperations({ operation, args, query }) {
+          if (!READ_ONLY_OPERATIONS.has(operation)) {
+            return query(args);
+          }
+          const retryDelaysMs = [150, 400];
+          let lastError: unknown;
+          for (let attempt = 0; attempt <= retryDelaysMs.length; attempt++) {
+            try {
+              return await query(args);
+            } catch (err) {
+              lastError = err;
+              if (attempt === retryDelaysMs.length || !isTransientConnectionError(err)) {
+                throw err;
+              }
+              await new Promise((resolve) => setTimeout(resolve, retryDelaysMs[attempt]));
+            }
+          }
+          throw lastError;
+        },
+      },
+    },
+  }) as unknown as PrismaClient;
+}
+
 if (process.env.NODE_ENV === 'test' && rawDatabaseUrl.includes('mock')) {
   // Safe mock for unit tests that do not test live database operations
   const mockModel = {
@@ -64,22 +118,32 @@ if (process.env.NODE_ENV === 'test' && rawDatabaseUrl.includes('mock')) {
   globalForPrisma.prisma = mockPrisma;
 } else {
   if (!globalForPrisma.pgPool) {
-    globalForPrisma.pgPool = new Pool({
+    const pool = new Pool({
       connectionString,
       connectionTimeoutMillis: 20_000,
-      idleTimeoutMillis: 30_000,
+      idleTimeoutMillis: 10_000,
+      keepAlive: true,
+      keepAliveInitialDelayMillis: 10_000,
       max: parseInt(process.env.DATABASE_POOL_MAX || '20', 10),
     });
+    // Serverless Postgres (e.g. Neon) closes idle sockets on scale-to-zero;
+    // handle pool-level errors so dead idle clients are evicted cleanly.
+    pool.on('error', (err) => {
+      if (process.env.NODE_ENV !== 'test') {
+        console.warn('[prisma] Idle pg pool client disconnected:', err.message);
+      }
+    });
+    globalForPrisma.pgPool = pool;
   }
 
-  const adapter = new PrismaPg(globalForPrisma.pgPool);
-  const prisma = globalForPrisma.prisma || new PrismaClient({ adapter });
-
-  // Cache in every environment (including production): the module's default
-  // export reads `globalForPrisma.prisma`, so skipping the assignment under
-  // NODE_ENV=production exported `undefined` and broke every module-level
-  // import in the built server (auth, pages, APIs — everything).
-  globalForPrisma.prisma = prisma;
+  if (!globalForPrisma.prisma) {
+    const adapter = new PrismaPg(globalForPrisma.pgPool);
+    // Cache in every environment (including production): the module's default
+    // export reads `globalForPrisma.prisma`, so skipping the assignment under
+    // NODE_ENV=production exported `undefined` and broke every module-level
+    // import in the built server (auth, pages, APIs — everything).
+    globalForPrisma.prisma = withConnectionRetry(new PrismaClient({ adapter }));
+  }
 }
 
 export default globalForPrisma.prisma;
