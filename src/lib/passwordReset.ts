@@ -19,11 +19,12 @@ export function hashResetToken(token: string): string {
   return createHash('sha256').update(token).digest('hex');
 }
 
-export function buildResetEmailBody(resetUrl: string): string {
+export function buildResetEmailBody(resetUrl: string, name?: string): string {
+  const greeting = name ? `<p>Dear <strong>${name}</strong>,</p>` : '<p>Hello,</p>';
   return [
-    '<p>Hello,</p>',
+    greeting,
     '<p>We received a request to reset your RecruitAI account password.</p>',
-    `<p><a href="${resetUrl}">Click here to choose a new password</a>.</p>`,
+    `<p><a href="${resetUrl}" style="background-color: #006699; color: #ffffff; font-weight: 600; font-size: 14px; padding: 10px 20px; text-decoration: none; border-radius: 6px; display: inline-block;">Reset Password &rarr;</a></p>`,
     '<p>This link expires in 30 minutes and can only be used once. ',
     'If you did not request a reset, you can safely ignore this email.</p>',
   ].join('\n');
