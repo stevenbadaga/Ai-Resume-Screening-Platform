@@ -3,35 +3,35 @@
 @tailwind utilities;
 
 /* ────────────────────────────────────────────────────────────────
-   RecruitAI design tokens — "Pinterest Sunset Rose" craft identity.
+   RecruitAI design tokens — "Ocean Blue & Royal Purple" craft identity (#006699).
 
-   One unified, world-class brand palette across every screen:
-   A vibrant, warm Sunset Rose / Coral brand gradient on calm,
-   high-craft porcelain neutrals (light mode) and luxury obsidian
-   slate with radiant, luminous rose highlights (dark mode).
+   One unified brand palette across every screen:
+   Deep corporate ocean blue (#006699) paired with rich royal purple
+   and indigo accents on crisp porcelain neutrals (light mode) and
+   luxury obsidian slate with vibrant sapphire & violet highlights (dark mode).
    ──────────────────────────────────────────────────────────────── */
 :root {
-  --background: #FDFBF9;
-  --foreground: #18181B;
-  --muted: #71717A;
+  --background: #F8FAFC;
+  --foreground: #0F172A;
+  --muted: #64748B;
 
   --surface: #FFFFFF;
   --surface-raised: #FFFFFF;
-  --surface-muted: #F5F2EE;
-  --surface-sidebar: #1E1226; /* Deep luxury artisan sidebar tone matching Jobie Pinterest contrast */
+  --surface-muted: #F1F5F9;
+  --surface-sidebar: #0F172A; /* Deep corporate navy/slate */
 
-  --border: #E5E0D8;
-  --border-strong: #CDC7B9;
+  --border: #E2E8F0;
+  --border-strong: #CBD5E1;
 
-  --accent: #E11D48;
-  --accent-strong: #BE123C;
-  --accent-2: #F97316;
-  --accent-soft: rgba(225, 29, 72, 0.08);
-  --accent-ring: rgba(225, 29, 72, 0.22);
+  --accent: #006699;
+  --accent-strong: #004D73;
+  --accent-2: #7C3AED;
+  --accent-soft: rgba(0, 102, 153, 0.08);
+  --accent-ring: rgba(0, 102, 153, 0.25);
 
-  /* Refined, cohesive Pinterest Sunset Rose artisan gradient */
-  --grad-accent: linear-gradient(135deg, #BE123C 0%, #E11D48 50%, #FB7185 100%);
-  --grad-glow: linear-gradient(135deg, rgba(225, 29, 72, 0.12), rgba(251, 113, 133, 0.08));
+  /* Blue-to-Purple artisan gradient */
+  --grad-accent: linear-gradient(135deg, #006699 0%, #2563EB 50%, #7C3AED 100%);
+  --grad-glow: linear-gradient(135deg, rgba(0, 102, 153, 0.15), rgba(124, 58, 237, 0.10));
 
   --success: #10B981;
   --warning: #F59E0B;
@@ -42,32 +42,32 @@
   --coral: var(--accent);
   --amber: var(--warning);
 
-  --shadow-color: 225 29 72;
+  --shadow-color: 0 102 153;
 }
 
 html.dark {
-  /* Luxury Obsidian Slate with Radiant Sunset Rose highlights */
-  --background: #0B0D13;
+  /* Luxury Obsidian Slate with Deep Blue (#006699) & Royal Violet highlights */
+  --background: #0B0F19;
   --foreground: #F8FAFC;
   --muted: #94A3B8;
 
   --surface: #111520;
   --surface-raised: #161C2C;
   --surface-muted: #0D111A;
-  --surface-sidebar: #121724; /* Obsidian slate for dark mode sidebar */
+  --surface-sidebar: #0A0F1D;
 
   --border: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.14);
 
-  --accent: #F43F5E;
-  --accent-strong: #FB7185;
-  --accent-2: #FB923C;
-  --accent-soft: rgba(244, 63, 94, 0.12);
-  --accent-ring: rgba(244, 63, 94, 0.28);
+  --accent: #0284C7;
+  --accent-strong: #38BDF8;
+  --accent-2: #8B5CF6;
+  --accent-soft: rgba(0, 102, 153, 0.20);
+  --accent-ring: rgba(2, 132, 199, 0.35);
 
-  /* Refined, luminous brand gradient */
-  --grad-accent: linear-gradient(135deg, #E11D48 0%, #F43F5E 50%, #FB7185 100%);
-  --grad-glow: linear-gradient(135deg, rgba(244, 63, 94, 0.22), rgba(251, 113, 133, 0.14));
+  /* Refined luminous blue/purple gradient */
+  --grad-accent: linear-gradient(135deg, #006699 0%, #2563EB 50%, #8B5CF6 100%);
+  --grad-glow: linear-gradient(135deg, rgba(0, 102, 153, 0.25), rgba(139, 92, 246, 0.18));
 
   --success: #10B981;
   --warning: #F59E0B;
@@ -896,26 +896,62 @@ html.dark body {
   }
 }
 
-/* ── Modern Obsidian Glass Utilities ─────────────────────────────────── */
-.glass-card {
-  background: color-mix(in srgb, var(--surface) 90%, transparent);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+/* ── Solid Non-Transparent Card & Dropdown Utilities ─────────────────── */
+.glass-card,
+.dropdown-menu,
+.dropdown-popover,
+[role="menu"],
+.language-dropdown {
+  background-color: var(--surface) !important;
+  opacity: 1 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   border: 1px solid var(--border);
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
 }
 
-html.dark .glass-card {
-  background: rgba(17, 20, 29, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 20px 40px -15px rgba(0, 0, 0, 0.7);
+html.dark .glass-card,
+html.dark .dropdown-menu,
+html.dark .dropdown-popover,
+html.dark [role="menu"],
+html.dark .language-dropdown {
+  background-color: #111520 !important;
+  opacity: 1 !important;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.85);
 }
 
+.bg-surface-solid {
+  background-color: #FFFFFF !important;
+  opacity: 1 !important;
+}
+html.dark .bg-surface-solid {
+  background-color: #111520 !important;
+  opacity: 1 !important;
+}
+
+/* ── Brand Title Hover Color Rule: colored words show color ONLY on hover ── */
 .text-gradient-aurora {
-  background: var(--grad-accent);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: inherit !important;
+  background: none !important;
+  -webkit-text-fill-color: initial !important;
+  transition: all 0.25s ease;
+}
+.group:hover .text-gradient-aurora,
+.text-gradient-aurora:hover {
+  background: var(--grad-accent) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  background-clip: text !important;
+}
+
+.title-hover-color {
+  color: inherit;
+  transition: color 0.2s ease, -webkit-text-fill-color 0.2s ease;
+}
+.group:hover .title-hover-color,
+.title-hover-color:hover {
+  color: var(--accent);
 }
 
 .btn-aurora {
@@ -1004,20 +1040,23 @@ summary:focus-visible {
 }
 
 /* ────────────────────────────────────────────────────────────────
-   Double-Slider Auth Container (Sliding Dual-Portal Animation)
+   Full-Screen Dual-Portal Auth Layout (Two colors extend full screen)
+   Zero page or container scrolling on standard viewports
    ──────────────────────────────────────────────────────────────── */
 .sliding-auth-card {
   position: relative;
   overflow: hidden;
-  width: 100%;
-  max-width: 960px;
-  min-height: 640px;
-  border-radius: 28px;
-  box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.15);
+  width: 100vw;
+  max-width: 100%;
+  min-height: calc(100vh - 3.5rem);
+  height: calc(100vh - 3.5rem);
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
 }
 
 html.dark .sliding-auth-card {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 30px 70px -20px rgba(0, 0, 0, 0.85);
+  box-shadow: none;
 }
 
 @media (min-width: 768px) {
@@ -1026,6 +1065,8 @@ html.dark .sliding-auth-card {
     top: 0;
     height: 100%;
     width: 50%;
+    overflow-y: auto;
+    scrollbar-width: thin;
     transition: all 0.7s cubic-bezier(0.65, 0, 0.35, 1);
   }
 
@@ -1094,7 +1135,7 @@ html.dark .sliding-auth-card {
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 0 40px;
+    padding: 0 48px;
     transition: transform 0.7s cubic-bezier(0.65, 0, 0.35, 1);
   }
 
