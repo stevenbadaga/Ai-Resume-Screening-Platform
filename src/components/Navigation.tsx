@@ -145,7 +145,7 @@ export default function Navigation() {
       </aside>
 
       {/* Mobile Bottom Navigation */}
-      <nav className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-4 gap-1 rounded-2xl border border-[var(--border)] bg-[var(--surface)]/95 p-1.5 shadow-xl backdrop-blur-sm md:hidden" aria-label="Mobile navigation">
+      <nav className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-4 gap-1 rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111520] p-1.5 shadow-xl md:hidden" aria-label="Mobile navigation">
         {primaryMobileItems.map((item) => {
           const isActive = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
           return (
@@ -195,7 +195,7 @@ export default function Navigation() {
           onClick={() => setShowMobileMore(false)}
         >
           <div
-            className="bg-[var(--surface)] border-t border-[var(--border)] rounded-t-3xl p-5 space-y-4 max-h-[75vh] overflow-y-auto animate-in slide-in-from-bottom duration-200 shadow-2xl"
+            className="bg-white dark:bg-[#111520] border-t border-slate-200 dark:border-white/10 rounded-t-3xl p-5 space-y-4 max-h-[75vh] overflow-y-auto animate-in slide-in-from-bottom duration-200 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
