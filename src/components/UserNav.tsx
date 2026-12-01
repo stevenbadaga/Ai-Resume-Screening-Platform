@@ -77,11 +77,15 @@ export default function UserNav() {
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2.5 w-76 glass-card rounded-2xl border border-[var(--border)] p-4 space-y-3.5 z-50 animate-in fade-in zoom-in-95 duration-200 shadow-2xl">
-          <div className="space-y-1.5 pb-3 border-b border-[var(--border)]">
-            <div className="flex items-center justify-between">
-              <p className="text-xs font-bold text-[var(--foreground)]">{user.name}</p>
-              <span className="chip chip-accent">
+        <div
+          role="menu"
+          style={{ backgroundColor: 'var(--surface)', opacity: 1 }}
+          className="absolute right-0 mt-2.5 w-80 bg-white dark:bg-[#111520] rounded-2xl border border-slate-200 dark:border-white/15 p-4 space-y-3 z-50 shadow-2xl !opacity-100 dropdown-menu"
+        >
+          <div className="space-y-1.5 pb-2.5 border-b border-[var(--border)]">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-bold text-[var(--foreground)] truncate">{user.name}</p>
+              <span className="chip chip-accent shrink-0">
                 {userRole}
               </span>
             </div>
