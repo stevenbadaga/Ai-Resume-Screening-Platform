@@ -21,14 +21,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   if (isStandalonePage) {
     if (pathname.startsWith('/auth/')) {
       return (
-        <div className="min-h-screen flex flex-col bg-[var(--background)] text-[var(--foreground)]">
-          <header className="z-20 flex h-14 shrink-0 items-center justify-between border-b border-[var(--border)] bg-[var(--surface)]/80 px-4 backdrop-blur-xl sm:px-6">
+        <div className="h-screen flex flex-col bg-[var(--background)] text-[var(--foreground)] overflow-hidden">
+          <header className="z-20 flex h-14 shrink-0 items-center justify-between border-b border-slate-200 dark:border-white/10 bg-white dark:bg-[#111520] px-4 sm:px-6 shadow-xs">
             <Link href="/" className="flex items-center gap-2.5 group">
               <div className="w-8 h-8 rounded-xl bg-[var(--accent)] flex items-center justify-center text-white font-extrabold text-sm shadow-sm group-hover:scale-105 transition-all">
                 R
               </div>
               <span className="font-extrabold tracking-tight text-sm text-[var(--foreground)]">
-                Recruit<span className="text-[var(--accent)]">AI</span>
+                Recruit<span className="group-hover:text-[var(--accent)] transition-colors">AI</span>
               </span>
             </Link>
             <div className="flex items-center gap-2 sm:gap-3">
@@ -36,7 +36,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               <ThemeToggle />
             </div>
           </header>
-          <main id="main-content" className="flex-1 flex flex-col justify-center">
+          <main id="main-content" className="flex-1 flex flex-col overflow-hidden">
             {children}
           </main>
         </div>
@@ -57,7 +57,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <Navigation />
 
         <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-[var(--background)]">
-          <header className="app-header z-20 flex h-14 shrink-0 items-center justify-between border-b border-[var(--border)] bg-[var(--surface)]/75 px-3 backdrop-blur-xl backdrop-saturate-150 sm:px-5">
+          <header className="app-header z-20 flex h-14 shrink-0 items-center justify-between border-b border-slate-200 dark:border-white/10 bg-white dark:bg-[#111520] px-3 sm:px-5 shadow-xs">
             <button
               type="button"
               onClick={() => window.dispatchEvent(new CustomEvent('open-command-palette'))}
