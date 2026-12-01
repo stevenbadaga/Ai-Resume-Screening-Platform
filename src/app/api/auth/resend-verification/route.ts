@@ -40,7 +40,7 @@ export async function POST(req: Request) {
         const recorded = await sendRecordedEmail({
           to: email,
           template: 'EMAIL_VERIFICATION_CODE',
-          data: { verificationCode: issued.code },
+          data: { verificationCode: issued.code, candidateName: user.name || email.split('@')[0] },
           senderId: user.id,
         });
         // The UI may render the honest outcome: a swallowed cooldown or a
