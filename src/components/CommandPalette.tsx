@@ -144,7 +144,8 @@ export default function CommandPalette() {
       onClick={() => setIsOpen(false)}
     >
       <div
-        className="glass-card rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden border border-[var(--border)] animate-in zoom-in-95 duration-200"
+        style={{ backgroundColor: 'var(--surface)', opacity: 1 }}
+        className="bg-white dark:bg-[#111520] rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden border border-slate-200 dark:border-white/15 !opacity-100"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="p-3.5 border-b border-[var(--border)] flex items-center gap-2.5">
