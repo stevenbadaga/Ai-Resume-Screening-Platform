@@ -102,28 +102,14 @@ export default function MyApplicationsClient({
   return (
     <div className="space-y-6 max-w-5xl mx-auto pb-12">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
         <div>
-          {/* Personalized Welcome Banner */}
-          {firstName && (
-            <div className="flex items-center gap-2 mb-1.5">
-              <span className="chip chip-success font-semibold text-xs">
-                {t('personalized_welcome')?.replace('{name}', firstName.split(' ')[0]) || `Welcome back, ${firstName.split(' ')[0]}`}
-              </span>
-            </div>
-          )}
-
           <div className="flex items-center gap-2 flex-wrap">
             <h1 className="h-page">{t('my_apps_title') || 'My Job Applications'}</h1>
-            <span className="chip chip-accent">
-              {initialApplications.length} {t('my_apps_submissions') || 'Total Submissions'}
+            <span className="chip">
+              {initialApplications.length}
             </span>
           </div>
-
-          <p className="text-xs text-[var(--muted)] mt-1 max-w-2xl leading-relaxed">
-            {t('my_apps_subtitle') ||
-              'Track your active submissions, review evidence-based screening match indicators, and monitor interview schedules in real time.'}
-          </p>
 
           {/* Quick Stats Badges */}
           {(shortlistedCount > 0 || interviewingCount > 0) && (
