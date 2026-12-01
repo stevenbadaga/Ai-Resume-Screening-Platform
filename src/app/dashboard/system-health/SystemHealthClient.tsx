@@ -52,14 +52,12 @@ export default function SystemHealthClient({ checks, timestamp }: SystemHealthCl
 
   return (
     <div className="max-w-5xl mx-auto space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1 border-b dark:border-slate-800/80 border-slate-200">
-        <div>
-          <h1 className="text-xl font-bold dark:text-white text-slate-900 tracking-tight">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b dark:border-slate-800/80 border-slate-200">
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <h1 className="h-page">
             {t('system_health_title')}
           </h1>
-          <p className="text-xs dark:text-slate-400 text-slate-500 mt-0.5">
-            Operational telemetry (§6.12) — counts and status only, never secrets. Snapshot: {timestamp}
-          </p>
+          <span className="text-[11px] font-mono text-[var(--muted)]">{timestamp}</span>
         </div>
         <Link
           href="/dashboard"
