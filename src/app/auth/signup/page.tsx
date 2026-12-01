@@ -310,9 +310,6 @@ function SignupForm() {
         <h1 className="text-2xl font-bold text-[var(--foreground)] tracking-tight">
           {copy.title}
         </h1>
-        <p className="text-xs text-[var(--muted)] max-w-sm mx-auto">
-          {copy.subtitle}
-        </p>
       </div>
 
       {error && (
@@ -357,20 +354,6 @@ function SignupForm() {
 
       {/* Registration Card Form */}
       <div className="panel-raised rounded-2xl max-w-xl mx-auto p-6 sm:p-7 space-y-4 text-xs">
-        {/* Type Context Header */}
-        <div className="p-3 rounded-lg bg-[var(--surface-muted)] border border-[var(--border)] text-left">
-          <div>
-            <h3 className="font-bold text-[var(--foreground)] text-xs">
-              {accountType === 'candidate' ? copy.candidateHeading : copy.workerHeading}
-            </h3>
-            <p className="text-[10px] text-[var(--muted)]">
-              {accountType === 'candidate'
-                ? copy.candidateDescription
-                : copy.workerDescription}
-            </p>
-          </div>
-        </div>
-
         <form onSubmit={handleRegister} className="space-y-3.5">
           {/* Worker Specific Fields: Company Name and Staff Role */}
           {accountType === 'worker' && (
