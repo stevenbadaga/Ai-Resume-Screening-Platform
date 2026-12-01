@@ -78,7 +78,11 @@ export default function NotificationBell() {
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2.5 w-80 glass-card rounded-2xl border border-[var(--border)] shadow-2xl overflow-hidden z-50 animate-in fade-in zoom-in-95 duration-150 text-xs">
+        <div
+          role="menu"
+          style={{ backgroundColor: 'var(--surface)', opacity: 1 }}
+          className="absolute right-0 mt-2.5 w-80 bg-white dark:bg-[#111520] rounded-2xl border border-slate-200 dark:border-white/15 shadow-2xl overflow-hidden z-50 text-xs !opacity-100 dropdown-menu"
+        >
           <div className="p-3.5 border-b border-[var(--border)] flex items-center justify-between">
             <h3 className="font-bold text-[var(--foreground)]">{t('notifications')}</h3>
             {unreadCount > 0 && (
