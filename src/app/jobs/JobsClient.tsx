@@ -363,16 +363,11 @@ export default function JobsClient({ initialJobs, userRole = 'Candidate', pagina
     <div className="space-y-5 max-w-[1440px] mx-auto">
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="h-page">{t('jobs_title')}</h1>
-            <span className="chip chip-accent">
-              {pagination ? pagination.total : jobs.length} {t('active_requisitions_badge')}
-            </span>
-          </div>
-          <p className="text-xs text-[color-mix(in_srgb,var(--foreground)_60%,transparent)] mt-0.5">
-            {t('jobs_subtitle')}
-          </p>
+        <div className="flex items-center gap-2">
+          <h1 className="h-page">{t('jobs_title')}</h1>
+          <span className="chip">
+            {pagination ? pagination.total : jobs.length}
+          </span>
         </div>
 
         {isStaff && (
@@ -393,19 +388,30 @@ export default function JobsClient({ initialJobs, userRole = 'Candidate', pagina
           method="get"
           className="flex flex-wrap items-center gap-2"
         >
-          <input
-            type="search"
-            name="q"
-            defaultValue={filters.q}
-            placeholder={isStaff ? t('jobs_search_placeholder') : 'Search open roles by title or keyword...'}
-            className="field !w-64"
-            aria-label={t('aria_search_requisitions')}
-          />
+          <div className="relative flex-1 min-w-[200px] max-w-sm">
+            <svg
+              className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[var(--muted)] pointer-events-none"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              aria-hidden="true"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input
+              type="search"
+              name="q"
+              defaultValue={filters.q}
+              placeholder={isStaff ? t('jobs_search_placeholder') : 'Search open roles by title or keyword...'}
+              className="field !w-full !pl-8"
+              aria-label={t('aria_search_requisitions')}
+            />
+          </div>
           {isStaff && (
             <select
               name="status"
               defaultValue={filters.status}
-              className="field !w-auto font-medium"
+              className="field !w-auto font-medium shrink-0"
               aria-label={t('aria_filter_status')}
             >
               <option value="ALL">{t('filter_all_statuses')}</option>
@@ -417,7 +423,7 @@ export default function JobsClient({ initialJobs, userRole = 'Candidate', pagina
           <select
             name="department"
             defaultValue={filters.department}
-            className="field !w-auto font-medium"
+            className="field !w-auto font-medium shrink-0"
             aria-label={t('aria_filter_department')}
           >
             <option value="ALL">{t('all_departments')}</option>
@@ -427,14 +433,14 @@ export default function JobsClient({ initialJobs, userRole = 'Candidate', pagina
           </select>
           <button
             type="submit"
-            className="btn btn-primary"
+            className="btn btn-primary shrink-0"
           >
             {t('btn_apply_filters')}
           </button>
           {(filters.q || filters.status !== 'ALL' || filters.department !== 'ALL') && (
             <Link
               href="/jobs"
-              className="btn btn-secondary"
+              className="btn btn-secondary shrink-0"
             >
               {t('btn_clear')}
             </Link>
@@ -450,28 +456,37 @@ export default function JobsClient({ initialJobs, userRole = 'Candidate', pagina
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
             </svg>
           </div>
-          <p className="text-xs text-[color-mix(in_srgb,var(--foreground)_60%,transparent)]">{t('no_jobs_found')}</p>
+          <p className="text-xs text-[var(--muted)]">{t('no_jobs_found')}</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {jobs.map((job) => {
             const criteriaList = job.rubrics?.[0]?.criteria || [];
-            const totalWeight = criteriaList.reduce((sum: number, c: any) => sum + (c.weight || 1), 0);
+            const metaParts = [
+              job.location,
+              job.employmentType,
+              job.closesAt ? `Closes ${new Date(job.closesAt).toLocaleDateString()}` : null,
+            ].filter(Boolean);
 
             return (
               <article
                 key={job.id}
-                className="panel panel-hover p-4 flex flex-col justify-between space-y-3"
+                className="panel panel-hover p-4 flex flex-col justify-between gap-3.5 min-w-0 overflow-hidden"
               >
-                <div className="space-y-2">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-1.5 flex-wrap">
+                <div className="space-y-3 min-w-0">
+                  {/* Top metadata chips & status */}
+                  <div className="flex items-start justify-between gap-2 min-w-0">
+                    <div className="flex items-center gap-1.5 flex-wrap min-w-0">
                       {job.organization?.name && (
-                        <span className="chip chip-accent">
+                        <span className="chip chip-accent max-w-[160px] truncate" title={job.organization.name}>
                           {job.organization.name}
                         </span>
                       )}
-                      <span className="chip">{job.department}</span>
+                      {job.department && (
+                        <span className="chip max-w-[140px] truncate" title={job.department}>
+                          {job.department}
+                        </span>
+                      )}
                     </div>
                     <span
                       className={`chip shrink-0 ${job.status === 'OPEN'
@@ -483,83 +498,105 @@ export default function JobsClient({ initialJobs, userRole = 'Candidate', pagina
                               : ''
                         }`}
                     >
-                      ● {(job.status || 'DRAFT').toUpperCase()}
+                      {(job.status || 'DRAFT').toUpperCase()}
                     </span>
                   </div>
 
-                  <div>
-                    <h3 className="font-bold text-sm text-[var(--foreground)] tracking-tight">
+                  {/* Title, optional details & description */}
+                  <div className="min-w-0">
+                    <h3 className="font-bold text-sm text-[var(--foreground)] tracking-tight leading-snug break-words">
                       {job.title}
                     </h3>
-                    <p className="text-xs text-[color-mix(in_srgb,var(--foreground)_65%,transparent)] line-clamp-2 mt-1 leading-relaxed">
+                    {metaParts.length > 0 && (
+                      <p className="text-[11px] text-[var(--muted)] mt-1 truncate" title={metaParts.join(' · ')}>
+                        {metaParts.join(' · ')}
+                      </p>
+                    )}
+                    <p className="text-xs text-[var(--muted)] line-clamp-2 mt-1.5 leading-relaxed break-words">
                       {job.description}
                     </p>
                   </div>
 
+                  {/* Rubric Criteria List (contained rows, zero horizontal overflow) */}
                   {criteriaList.length > 0 && (
-                    <div className="pt-2 border-t border-[var(--border)] space-y-1.5">
-                      <div className="flex items-center justify-between text-[10px] font-mono font-semibold text-[color-mix(in_srgb,var(--foreground)_55%,transparent)]">
-                        <span>{t('scored_criteria')} ({criteriaList.length})</span>
-                        <span className="flex items-center gap-2">
+                    <div className="pt-2.5 border-t border-[var(--border)] space-y-1.5 min-w-0">
+                      <div className="flex items-center justify-between gap-2 text-[10px] font-mono font-semibold text-[var(--muted)]">
+                        <span className="truncate">{t('scored_criteria')} ({criteriaList.length})</span>
+                        <span className="flex items-center gap-2 shrink-0">
                           {isStaff && (
                             <button
+                              type="button"
                               onClick={() => openRubricEdit(job)}
-                              className="text-[var(--accent)] hover:underline flex items-center gap-0.5"
+                              className="text-[var(--accent)] hover:underline"
                             >
                               {t('edit_rubric')}
                             </button>
                           )}
                           <button
+                            type="button"
                             onClick={() => openRubricPreview(job)}
-                            className="text-[var(--accent)] hover:underline flex items-center gap-0.5"
+                            className="text-[var(--accent)] hover:underline"
                           >
                             {t('rubric_preview')}
                           </button>
                         </span>
                       </div>
-                      <div className="flex flex-wrap gap-1">
+                      <div className="space-y-1">
                         {criteriaList.slice(0, 3).map((crit: any) => (
-                          <span key={crit.id} className="chip">
-                            {crit.description || crit.name} (w:{crit.weight})
-                          </span>
+                          <div
+                            key={crit.id}
+                            className="flex items-center justify-between gap-2 px-2 py-1 rounded-md bg-[var(--surface-muted)]/70 border border-[var(--border)] text-[11px] min-w-0"
+                          >
+                            <span
+                              className="truncate text-[var(--foreground)] min-w-0"
+                              title={crit.description || crit.name}
+                            >
+                              {crit.description || crit.name}
+                            </span>
+                            <span className="font-mono text-[10px] text-[var(--muted)] shrink-0">
+                              w:{crit.weight}
+                            </span>
+                          </div>
                         ))}
                         {criteriaList.length > 3 && (
-                          <span className="text-[9px] font-mono text-[color-mix(in_srgb,var(--foreground)_45%,transparent)] self-center">
+                          <p className="text-[10px] font-mono text-[var(--muted)] pl-1">
                             {t('criteria_more').replace('{count}', String(criteriaList.length - 3))}
-                          </span>
+                          </p>
                         )}
                       </div>
                     </div>
                   )}
                 </div>
 
-                <div className="pt-2 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[10px] font-mono text-[color-mix(in_srgb,var(--foreground)_55%,transparent)]">
+                {/* Card Footer: applicant count + actions */}
+                <div className="pt-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 min-w-0">
+                  <span className="text-[11px] font-mono text-[var(--muted)] whitespace-nowrap">
                     {job._count?.applications || job.applications?.length || 0} {t('applicants')}
                   </span>
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-1.5 flex-wrap">
                     {isStaff ? (
-                      /* Staff actions: manage requisition, view pipeline candidates, duplicate, publish, close, archive. NO apply buttons. */
-                      <div className="flex items-center gap-1.5 flex-wrap">
+                      <>
                         {job.status === 'OPEN' && (
                           <Link
-                            href={`/candidates?jobId=${job.id}`}
-                            className="btn btn-secondary !px-2 !py-1 !text-[11px]"
+                            href={`/candidates?job=${job.id}`}
+                            className="btn btn-secondary !px-2.5 !py-1 !text-[11px]"
                             title="View applicants in pipeline"
                           >
-                            {t('pipeline_title') || 'View Candidates'} &rarr;
+                            {t('nav_candidates')} &rarr;
                           </Link>
                         )}
                         <button
+                          type="button"
                           onClick={() => handleDuplicateJob(job)}
                           disabled={duplicatingId === job.id}
                           title={t('aria_duplicate_requisition')}
-                          className="btn btn-secondary !px-2 !py-1 !text-[11px]"
+                          className="btn btn-secondary !px-2.5 !py-1 !text-[11px]"
                         >
                           {duplicatingId === job.id ? t('btn_cloning') : t('btn_copy')}
                         </button>
                         {(job.status === 'DRAFT' || job.status === 'REVIEW') && (
                           <button
+                            type="button"
                             onClick={() => handlePublishJob(job)}
                             disabled={publishingId === job.id}
                             className="btn btn-primary !px-2.5 !py-1 !text-[11px]"
@@ -569,28 +606,30 @@ export default function JobsClient({ initialJobs, userRole = 'Candidate', pagina
                         )}
                         {job.status === 'OPEN' && (
                           <button
+                            type="button"
                             onClick={() => handleCloseJob(job)}
                             title={t('aria_close_requisition')}
-                            className="btn btn-danger !px-2 !py-1 !text-[11px]"
+                            className="btn btn-danger !px-2.5 !py-1 !text-[11px]"
                           >
                             {t('btn_close')}
                           </button>
                         )}
                         {job.status === 'CLOSED' && (
                           <button
+                            type="button"
                             onClick={() => handleArchiveJob(job)}
                             title="Archive requisition"
-                            className="btn btn-secondary !px-2 !py-1 !text-[11px]"
+                            className="btn btn-secondary !px-2.5 !py-1 !text-[11px]"
                           >
                             {t('btn_archive') || 'Archive'}
                           </button>
                         )}
-                      </div>
+                      </>
                     ) : (
                       /* Candidate & public visitor actions: apply, view applied status */
                       <>
                         {myApplications[job.id] ? (
-                          <span className="flex items-center gap-1.5">
+                          <span className="flex items-center gap-1.5 flex-wrap">
                             <span className="chip text-emerald-600 dark:text-emerald-400 border-emerald-500/40" title={`Applied ${new Date(myApplications[job.id].appliedAt).toLocaleDateString()}`}>
                               {t('chip_applied')}
                             </span>
@@ -610,6 +649,7 @@ export default function JobsClient({ initialJobs, userRole = 'Candidate', pagina
                         ) : job.status === 'OPEN' && hasSavedResume ? (
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <button
+                              type="button"
                               onClick={() => handleOneClickApply(job)}
                               disabled={applyingJobId === job.id}
                               title={t('aria_apply_instant')}
@@ -647,89 +687,99 @@ export default function JobsClient({ initialJobs, userRole = 'Candidate', pagina
 
       {/* RUBRIC EDIT MODAL (§6.2: approved rubrics version on change) */}
       {editModalOpen && editingJob && (
-        <div className="fixed inset-0 bg-[color-mix(in_srgb,var(--background)_55%,transparent)] backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="panel p-5 max-w-lg w-full space-y-3.5 max-h-[90vh] overflow-y-auto text-xs">
-            <div className="flex items-center justify-between pb-2 border-b border-[var(--border)]">
-              <h3 className="text-sm font-bold text-[var(--foreground)]">
+        <div className="modal-overlay">
+          <div className="modal p-5 max-w-2xl space-y-4 max-h-[90vh] overflow-y-auto text-xs">
+            <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--border)]">
+              <h3 className="text-sm font-bold text-[var(--foreground)] truncate">
                 {t('edit_rubric_title').replace('{title}', editingJob.title)}
               </h3>
-              <button onClick={() => setEditModalOpen(false)} className="text-[color-mix(in_srgb,var(--foreground)_50%,transparent)] hover:text-[var(--foreground)] text-sm leading-none" aria-label={t('aria_close_dialog')}>&times;</button>
+              <button
+                type="button"
+                onClick={() => setEditModalOpen(false)}
+                className="text-[var(--muted)] hover:text-[var(--foreground)] text-base leading-none px-1"
+                aria-label={t('aria_close_dialog')}
+              >
+                &times;
+              </button>
             </div>
 
             {editingJob.rubrics?.[0]?.status === 'APPROVED' && (
-              <p className="rounded-md border border-[color-mix(in_srgb,var(--amber)_35%,transparent)] bg-[color-mix(in_srgb,var(--amber)_10%,transparent)] text-[var(--amber)] px-3 py-2 leading-relaxed">
+              <p className="rounded-lg border border-[color-mix(in_srgb,var(--amber)_35%,transparent)] bg-[color-mix(in_srgb,var(--amber)_10%,transparent)] text-[var(--amber)] px-3 py-2 leading-relaxed">
                 {t('rubric_approved_warning')}
               </p>
             )}
 
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-[var(--foreground)]">{t('criteria_count').replace('{count}', String(editCriteria.length))}</span>
                 <button
                   type="button"
                   onClick={() => setEditCriteria([...editCriteria, { category: '', description: '', isRequired: false, weight: 1, threshold: '', evidenceRules: '' }])}
-                  className="text-[10px] text-[var(--accent)] hover:underline font-semibold"
+                  className="text-[11px] text-[var(--accent)] hover:underline font-semibold"
                 >
                   {t('add_criterion')}
                 </button>
               </div>
               {editCriteria.map((crit, idx) => (
-                <div key={idx} className="space-y-1.5 rounded-lg border border-[var(--border)] p-2">
-                  <div className="flex items-center gap-1.5">
+                <div key={idx} className="space-y-2 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)]/40 p-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
                     <input
                       type="text"
                       value={crit.category}
                       onChange={(e) => handleEditCriteriaChange(idx, 'category', e.target.value)}
                       placeholder={t('criterion_category')}
-                      className="field !w-40 !py-1 !px-2.5 !text-[11px]"
+                      className="sm:col-span-3 field !py-1.5 !px-2.5 !text-[11px]"
                     />
                     <input
                       type="text"
                       value={crit.description}
                       onChange={(e) => handleEditCriteriaChange(idx, 'description', e.target.value)}
                       placeholder={t('criterion_description')}
-                      className="flex-1 field !py-1 !px-2.5 !text-[11px]"
+                      className="sm:col-span-5 field !py-1.5 !px-2.5 !text-[11px]"
                     />
                     <select
                       value={crit.isRequired ? 'REQUIRED' : 'PREFERRED'}
                       onChange={(e) => handleEditCriteriaChange(idx, 'isRequired', e.target.value === 'REQUIRED')}
-                      className="field !w-auto !py-1 !px-1.5 !text-[10px] font-mono text-[var(--accent)]"
+                      className="sm:col-span-2 field !py-1.5 !px-2 !text-[10px] font-mono text-[var(--accent)]"
                     >
                       <option value="REQUIRED">{t('criterion_required')}</option>
                       <option value="PREFERRED">{t('criterion_preferred')}</option>
                     </select>
-                    <select
-                      value={crit.weight}
-                      onChange={(e) => handleEditCriteriaChange(idx, 'weight', Number(e.target.value))}
-                      className="field !w-auto !py-1 !px-2 font-mono"
-                    >
-                      {[1, 2, 3, 4, 5].map((w) => (
-                        <option key={w} value={w}>w:{w}</option>
-                      ))}
-                    </select>
-                    <button
-                      type="button"
-                      onClick={() => setEditCriteria(editCriteria.filter((_, i) => i !== idx))}
-                      className="text-[var(--coral)] hover:opacity-75 p-1 text-sm leading-none" aria-label={t('aria_remove_criterion')}
-                    >
-                      &times;
-                    </button>
+                    <div className="sm:col-span-2 flex items-center gap-1.5">
+                      <select
+                        value={crit.weight}
+                        onChange={(e) => handleEditCriteriaChange(idx, 'weight', Number(e.target.value))}
+                        className="field !py-1.5 !px-2 font-mono !text-[11px] flex-1"
+                      >
+                        {[1, 2, 3, 4, 5].map((w) => (
+                          <option key={w} value={w}>w:{w}</option>
+                        ))}
+                      </select>
+                      <button
+                        type="button"
+                        onClick={() => setEditCriteria(editCriteria.filter((_, i) => i !== idx))}
+                        className="text-[var(--coral)] hover:opacity-75 p-1 text-sm leading-none shrink-0"
+                        aria-label={t('aria_remove_criterion')}
+                      >
+                        &times;
+                      </button>
+                    </div>
                   </div>
                   {/* §6.2: minimum threshold + acceptable evidence per criterion */}
-                  <div className="flex items-center gap-1.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <input
                       type="text"
                       value={crit.threshold}
                       onChange={(e) => handleEditCriteriaChange(idx, 'threshold', e.target.value)}
                       placeholder={t('criterion_threshold')}
-                      className="flex-1 field !py-1 !px-2.5 !text-[11px]"
+                      className="field !py-1.5 !px-2.5 !text-[11px]"
                     />
                     <input
                       type="text"
                       value={crit.evidenceRules}
                       onChange={(e) => handleEditCriteriaChange(idx, 'evidenceRules', e.target.value)}
                       placeholder={t('criterion_evidence')}
-                      className="flex-[2] field !py-1 !px-2.5 !text-[11px]"
+                      className="field !py-1.5 !px-2.5 !text-[11px]"
                     />
                   </div>
                 </div>
@@ -750,7 +800,7 @@ export default function JobsClient({ initialJobs, userRole = 'Candidate', pagina
               />
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border)]">
+            <div className="flex items-center justify-end gap-2 pt-2.5 border-t border-[var(--border)]">
               <button
                 type="button"
                 onClick={() => setEditModalOpen(false)}
@@ -773,50 +823,52 @@ export default function JobsClient({ initialJobs, userRole = 'Candidate', pagina
 
       {/* RUBRIC PREVIEW MODAL */}
       {previewModalOpen && previewJob && (
-        <div className="fixed inset-0 bg-[color-mix(in_srgb,var(--background)_55%,transparent)] backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="panel p-5 max-w-lg w-full space-y-4 max-h-[85vh] overflow-y-auto text-xs">
-            <div className="flex items-center justify-between pb-2 border-b border-[var(--border)]">
-              <div>
+        <div className="modal-overlay">
+          <div className="modal p-5 max-w-xl space-y-4 max-h-[85vh] overflow-y-auto text-xs">
+            <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--border)]">
+              <div className="min-w-0">
                 <h3 className="text-sm font-bold text-[var(--foreground)]">{t('rubric_preview_title')}</h3>
-                <p className="text-[10px] text-[color-mix(in_srgb,var(--foreground)_55%,transparent)]">{previewJob.title} &bull; {previewJob.department}</p>
+                <p className="text-[11px] text-[var(--muted)] truncate">{previewJob.title} &bull; {previewJob.department}</p>
               </div>
-              <button onClick={() => setPreviewModalOpen(false)} className="text-[color-mix(in_srgb,var(--foreground)_50%,transparent)] hover:text-[var(--foreground)] text-sm leading-none" aria-label="Close dialog">&times;</button>
+              <button
+                type="button"
+                onClick={() => setPreviewModalOpen(false)}
+                className="text-[var(--muted)] hover:text-[var(--foreground)] text-base leading-none px-1 shrink-0"
+                aria-label="Close dialog"
+              >
+                &times;
+              </button>
             </div>
 
-            <div className="space-y-3">
-              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-raised)] p-3">
-                <p className="text-[11px] font-semibold text-[var(--foreground)]">{t('rubric_scoring_formula')}</p>
-                <p className="text-[10px] text-[color-mix(in_srgb,var(--foreground)_55%,transparent)] mt-0.5">
-                  {t('rubric_preview_subtitle')}
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                {(previewJob.rubrics?.[0]?.criteria || []).map((crit: any, idx: number) => (
-                  <div
-                    key={crit.id || idx}
-                    className="rounded-xl border border-[var(--border)] bg-[var(--surface-raised)] p-3 flex items-start justify-between gap-2"
-                  >
-                    <div>
-                      <span className="text-[9px] font-mono uppercase font-bold text-[var(--accent)]">
+            <div className="space-y-2">
+              {(previewJob.rubrics?.[0]?.criteria || []).map((crit: any, idx: number) => (
+                <div
+                  key={crit.id || idx}
+                  className="rounded-xl border border-[var(--border)] bg-[var(--surface-raised)] p-3 flex items-start justify-between gap-3 min-w-0"
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-[10px] font-mono uppercase font-bold text-[var(--accent)]">
                         {crit.category || 'General Criterion'}
                       </span>
-                      <p className="text-xs font-semibold text-[var(--foreground)] mt-0.5">
-                        {crit.description || crit.name}
-                      </p>
+                      {crit.isRequired && (
+                        <span className="chip text-[9px]">{t('criterion_required')}</span>
+                      )}
                     </div>
-                    <div className="shrink-0 text-right">
-                      <span className="chip chip-accent">
-                        {t('create_job_weight_label')}: {crit.weight || 3}
-                      </span>
-                    </div>
+                    <p className="text-xs font-semibold text-[var(--foreground)] mt-1 break-words">
+                      {crit.description || crit.name}
+                    </p>
                   </div>
-                ))}
-              </div>
+                  <span className="chip chip-accent shrink-0">
+                    {t('create_job_weight_label')}: {crit.weight || 3}
+                  </span>
+                </div>
+              ))}
             </div>
 
-            <div className="flex justify-end pt-2 border-t border-[var(--border)]">
+            <div className="flex justify-end pt-2.5 border-t border-[var(--border)]">
               <button
+                type="button"
                 onClick={() => setPreviewModalOpen(false)}
                 className="btn btn-secondary !text-xs"
               >
@@ -834,42 +886,50 @@ export default function JobsClient({ initialJobs, userRole = 'Candidate', pagina
 
       {/* CREATE JOB MODAL */}
       {isModalOpen && (
-        <div className="fixed inset-0 bg-[color-mix(in_srgb,var(--background)_55%,transparent)] backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="panel p-5 max-w-lg w-full space-y-3.5 max-h-[90vh] overflow-y-auto text-xs">
-            <div className="flex items-center justify-between pb-2 border-b border-[var(--border)]">
+        <div className="modal-overlay">
+          <div className="modal p-5 max-w-2xl space-y-4 max-h-[90vh] overflow-y-auto text-xs">
+            <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--border)]">
               <h3 className="text-sm font-bold text-[var(--foreground)]">{t('create_job_modal_title')}</h3>
-              <button onClick={() => setIsModalOpen(false)} className="text-[color-mix(in_srgb,var(--foreground)_50%,transparent)] hover:text-[var(--foreground)] text-sm leading-none" aria-label={t('aria_close_dialog')}>&times;</button>
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                className="text-[var(--muted)] hover:text-[var(--foreground)] text-base leading-none px-1"
+                aria-label={t('aria_close_dialog')}
+              >
+                &times;
+              </button>
             </div>
 
-            <form onSubmit={handleCreateJob} className="space-y-3">
-              <div>
-                <label className="block field-label">{t('create_job_title_label')} *</label>
-                <input
-                  type="text"
-                  required
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder={t('title_placeholder')}
-                  className="w-full field"
-                />
+            <form onSubmit={handleCreateJob} className="space-y-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block field-label">{t('create_job_title_label')} *</label>
+                  <input
+                    type="text"
+                    required
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder={t('title_placeholder')}
+                    className="w-full field"
+                  />
+                </div>
+                <div>
+                  <label className="block field-label">{t('create_job_dept_label')} *</label>
+                  <select
+                    value={department}
+                    onChange={(e) => setDepartment(e.target.value)}
+                    className="w-full field"
+                  >
+                    <option value="Engineering">{t('dept_engineering')}</option>
+                    <option value="Product">{t('dept_product')}</option>
+                    <option value="Data & AI">{t('dept_data_ai')}</option>
+                    <option value="Sales">{t('dept_sales')}</option>
+                    <option value="Operations">{t('dept_operations')}</option>
+                  </select>
+                </div>
               </div>
 
-              <div>
-                <label className="block field-label">{t('create_job_dept_label')} *</label>
-                <select
-                  value={department}
-                  onChange={(e) => setDepartment(e.target.value)}
-                  className="w-full field"
-                >
-                  <option value="Engineering">{t('dept_engineering')}</option>
-                  <option value="Product">{t('dept_product')}</option>
-                  <option value="Data & AI">{t('dept_data_ai')}</option>
-                  <option value="Sales">{t('dept_sales')}</option>
-                  <option value="Operations">{t('dept_operations')}</option>
-                </select>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block field-label">{t('location_label')}</label>
                   <input
@@ -893,15 +953,15 @@ export default function JobsClient({ initialJobs, userRole = 'Candidate', pagina
                     <option value="Internship">{t('employment_internship')}</option>
                   </select>
                 </div>
-              </div>
-
-              <div>                  <label className="block field-label">{t('closes_at_label')}</label>
-                <input
-                  type="date"
-                  value={closesAt}
-                  onChange={(e) => setClosesAt(e.target.value)}
-                  className="w-full field"
-                />
+                <div>
+                  <label className="block field-label">{t('closes_at_label')}</label>
+                  <input
+                    type="date"
+                    value={closesAt}
+                    onChange={(e) => setClosesAt(e.target.value)}
+                    className="w-full field"
+                  />
+                </div>
               </div>
 
               <div>
@@ -913,11 +973,11 @@ export default function JobsClient({ initialJobs, userRole = 'Candidate', pagina
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder={t('desc_placeholder')}
                   className="w-full field leading-relaxed"
-                ></textarea>
+                />
               </div>
 
               {/* Rubric Criteria Builder */}
-              <div className="space-y-2 pt-2 border-t border-[var(--border)]">
+              <div className="space-y-2.5 pt-2.5 border-t border-[var(--border)]">
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-[var(--foreground)]">
                     {t('create_job_criteria_heading')} ({criteria.length})
@@ -925,72 +985,75 @@ export default function JobsClient({ initialJobs, userRole = 'Candidate', pagina
                   <button
                     type="button"
                     onClick={handleAddCriteria}
-                    className="text-[10px] text-[var(--accent)] hover:underline font-semibold"
+                    className="text-[11px] text-[var(--accent)] hover:underline font-semibold"
                   >
                     {t('create_job_add_criteria')}
                   </button>
                 </div>
 
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   {criteria.map((crit, idx) => (
-                    <div key={idx} className="space-y-1.5 rounded-lg border border-[var(--border)] p-2">
-                      <div className="flex items-center gap-1.5">
+                    <div key={idx} className="space-y-2 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)]/40 p-2.5">
+                      <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
                         <input
                           type="text"
                           value={crit.category}
                           onChange={(e) => handleCriteriaChange(idx, 'category', e.target.value)}
                           placeholder={t('create_job_category_label')}
-                          className="w-24 field !py-1 !px-2 !text-[11px] font-mono"
+                          className="sm:col-span-3 field !py-1.5 !px-2.5 !text-[11px] font-mono"
                         />
                         <input
                           type="text"
                           value={crit.description}
                           onChange={(e) => handleCriteriaChange(idx, 'description', e.target.value)}
                           placeholder={t('criterion_example')}
-                          className="flex-1 field !py-1 !px-2.5 !text-[11px] text-xs"
+                          className="sm:col-span-5 field !py-1.5 !px-2.5 !text-[11px]"
                         />
                         <select
                           value={crit.isRequired ? 'REQUIRED' : 'PREFERRED'}
                           onChange={(e) => handleCriteriaChange(idx, 'isRequired', e.target.value === 'REQUIRED')}
-                          className="field !w-auto !py-1 !px-1.5 !text-[10px] font-mono text-[var(--accent)]"
+                          className="sm:col-span-2 field !py-1.5 !px-2 !text-[10px] font-mono text-[var(--accent)]"
                         >
                           <option value="REQUIRED">{t('criterion_required')}</option>
                           <option value="PREFERRED">{t('criterion_preferred')}</option>
                         </select>
-                        <select
-                          value={crit.weight}
-                          onChange={(e) => handleCriteriaChange(idx, 'weight', Number(e.target.value))}
-                          className="field !w-auto !py-1 !px-2 font-mono !text-xs"
-                        >
-                          <option value={1}>w:1</option>
-                          <option value={2}>w:2</option>
-                          <option value={3}>w:3</option>
-                          <option value={4}>w:4</option>
-                          <option value={5}>w:5</option>
-                        </select>
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveCriteria(idx)}
-                          className="text-[var(--coral)] hover:opacity-75 p-1 text-xs" aria-label={t('aria_remove_criterion')}
-                        >
-                          ✕
-                        </button>
+                        <div className="sm:col-span-2 flex items-center gap-1.5">
+                          <select
+                            value={crit.weight}
+                            onChange={(e) => handleCriteriaChange(idx, 'weight', Number(e.target.value))}
+                            className="field !py-1.5 !px-2 font-mono !text-[11px] flex-1"
+                          >
+                            <option value={1}>w:1</option>
+                            <option value={2}>w:2</option>
+                            <option value={3}>w:3</option>
+                            <option value={4}>w:4</option>
+                            <option value={5}>w:5</option>
+                          </select>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveCriteria(idx)}
+                            className="text-[var(--coral)] hover:opacity-75 p-1 text-sm leading-none shrink-0"
+                            aria-label={t('aria_remove_criterion')}
+                          >
+                            &times;
+                          </button>
+                        </div>
                       </div>
                       {/* §6.2: minimum threshold + acceptable evidence per criterion */}
-                      <div className="flex items-center gap-1.5">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <input
                           type="text"
                           value={crit.threshold}
                           onChange={(e) => handleCriteriaChange(idx, 'threshold', e.target.value)}
                           placeholder={t('criterion_threshold')}
-                          className="flex-1 field !py-1 !px-2.5 !text-[11px]"
+                          className="field !py-1.5 !px-2.5 !text-[11px]"
                         />
                         <input
                           type="text"
                           value={crit.evidenceRules}
                           onChange={(e) => handleCriteriaChange(idx, 'evidenceRules', e.target.value)}
                           placeholder={t('criterion_evidence')}
-                          className="flex-[2] field !py-1 !px-2.5 !text-[11px]"
+                          className="field !py-1.5 !px-2.5 !text-[11px]"
                         />
                       </div>
                     </div>
@@ -998,7 +1061,7 @@ export default function JobsClient({ initialJobs, userRole = 'Candidate', pagina
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border)]">
+              <div className="flex items-center justify-end gap-2 pt-2.5 border-t border-[var(--border)]">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
