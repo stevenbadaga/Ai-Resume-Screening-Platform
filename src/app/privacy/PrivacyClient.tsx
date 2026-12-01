@@ -63,13 +63,10 @@ export default function PrivacyClient() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
-      <div className="pb-2 border-b dark:border-slate-800 border-slate-200">
-        <h1 className="text-xl font-bold dark:text-white text-slate-900 tracking-tight">
+      <div className="pb-3 border-b dark:border-slate-800 border-slate-200">
+        <h1 className="h-page">
           {t('privacy_title') || 'GDPR Data Privacy & User Rights'}
         </h1>
-        <p className="text-xs dark:text-slate-400 text-slate-500 mt-0.5">
-          {t('privacy_subtitle') || 'Self-service data export and Right to be Forgotten account erasure controls.'}
-        </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
