@@ -123,29 +123,10 @@ export default function CompareClient({
   return (
     <div className="space-y-6 max-w-[1560px] mx-auto pb-12 print:p-0">
       {/* Top Header & Interactive Actions */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
-        <div>
-          <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-            <span className="chip chip-accent font-mono text-[11px] font-bold">
-              {t('compare_badge') || 'Side-by-Side Candidate Benchmark'}
-            </span>
-            <span className="chip text-[11px] font-mono">
-              {applications.length} {t('compare_candidates_count') || 'Candidates Selected'}
-            </span>
-            {canonicalCriteria.length > 0 && (
-              <span className="chip text-[11px] font-mono text-[var(--accent)] border-[var(--accent-ring)]">
-                {canonicalCriteria.length} {t('compare_approved_criteria') || 'Approved Criteria'}
-              </span>
-            )}
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--foreground)] tracking-tight">
-            {t('compare_title') || 'Candidate Evaluation Benchmark'}
-          </h1>
-          <p className="text-xs sm:text-sm text-[var(--muted)] mt-1 max-w-3xl leading-relaxed">
-            {t('compare_subtitle') ||
-              'Standardized criterion-level evaluation comparing applicants against the approved job rubric. Inspect verbatim evidence, score contributions, and uncertainty without relying solely on top-line percentages.'}
-          </p>
-        </div>
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+        <h1 className="h-page whitespace-nowrap">
+          {t('compare_title') || 'Candidate Evaluation Benchmark'}
+        </h1>
 
         {/* Action Controls */}
         <div className="flex flex-wrap items-center gap-2.5 self-start lg:self-auto print:hidden">
