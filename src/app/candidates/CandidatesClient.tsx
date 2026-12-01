@@ -194,18 +194,10 @@ export default function CandidatesClient({
   return (
     <div className="space-y-4 max-w-[1440px] mx-auto">
       {/* Top Header & Search Controls */}
-      <div className="page-header pb-3 border-b border-[var(--border)]">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="h-page">{t('pipeline_title')}</h1>
-            <span className="chip chip-accent">
-              {t('applicants_count').replace('{count}', String(pagination ? pagination.total : filteredCandidates.length))}
-            </span>
-          </div>
-          <p className="page-subtitle mt-0.5">{t('pipeline_subtitle')}</p>
-        </div>
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 pb-3 border-b border-[var(--border)]">
+        <h1 className="h-page whitespace-nowrap shrink-0">{t('pipeline_title')}</h1>
 
-        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+        <div className="flex flex-wrap lg:flex-nowrap items-center gap-2 shrink-0">
           {/* Search Input */}
           <div className="relative">
             <svg
@@ -222,7 +214,7 @@ export default function CandidatesClient({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t('search_candidate_placeholder')}
-              className="field !w-48 sm:!w-56 !pl-8"
+              className="field !w-44 xl:!w-52 !pl-8"
               aria-label={t('search_candidate_placeholder')}
             />
           </div>
@@ -231,7 +223,7 @@ export default function CandidatesClient({
           <select
             value={selectedDept}
             onChange={(e) => setSelectedDept(e.target.value)}
-            className="field !w-auto font-medium"
+            className="field !w-auto max-w-[150px] font-medium shrink-0"
             aria-label={t('aria_filter_department')}
           >
             {departments.map((dept: any) => (
@@ -245,12 +237,12 @@ export default function CandidatesClient({
           {filters && <FilterBar filters={filters} />}
 
           {/* View Switcher (Kanban / Table) */}
-          <div className="segmented" role="tablist" aria-label={t('aria_pipeline_view')}>
+          <div className="segmented shrink-0 whitespace-nowrap" role="tablist" aria-label={t('aria_pipeline_view')}>
             <button
               role="tab"
               aria-selected={activeTab === 'kanban'}
               onClick={() => setActiveTab('kanban')}
-              className={activeTab === 'kanban' ? 'active' : ''}
+              className={`whitespace-nowrap ${activeTab === 'kanban' ? 'active' : ''}`}
             >
               {t('view_kanban')}
             </button>
@@ -258,7 +250,7 @@ export default function CandidatesClient({
               role="tab"
               aria-selected={activeTab === 'table'}
               onClick={() => setActiveTab('table')}
-              className={activeTab === 'table' ? 'active' : ''}
+              className={`whitespace-nowrap ${activeTab === 'table' ? 'active' : ''}`}
             >
               {t('view_table')}
             </button>
@@ -272,60 +264,61 @@ export default function CandidatesClient({
         <button
           type="button"
           onClick={() => setQuickFilter('ALL')}
-          className={`px-2.5 py-1 rounded-lg font-medium transition ${quickFilter === 'ALL'
-            ? 'bg-[var(--accent)] text-white shadow-xs font-bold'
-            : 'bg-[var(--surface-muted)] text-[var(--foreground)] hover:bg-[var(--border)]'
+          className={`px-2.5 py-1 rounded-lg border transition whitespace-nowrap flex items-center gap-1.5 hover:bg-[var(--accent)]/10 hover:text-[var(--accent)] hover:border-[var(--accent)]/35 ${quickFilter === 'ALL'
+            ? 'bg-[var(--surface-muted)] text-[var(--foreground)] border-[var(--border-strong)] font-semibold'
+            : 'bg-[var(--surface)] text-[var(--muted)] border-[var(--border)] font-medium'
             }`}
         >
-          {t('total_candidates')} ({applications.length})
+          <span>{t('total_candidates')}</span>
+          <span className="font-mono text-[10px] px-1 rounded bg-black/5 dark:bg-white/10">{applications.length}</span>
         </button>
         <button
           type="button"
           onClick={() => setQuickFilter('NEEDS_REVIEW')}
-          className={`px-2.5 py-1 rounded-lg font-medium transition flex items-center gap-1.5 ${quickFilter === 'NEEDS_REVIEW'
-            ? 'bg-amber-600 text-white shadow-xs font-bold'
-            : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 hover:bg-amber-500/20'
+          className={`px-2.5 py-1 rounded-lg border transition whitespace-nowrap flex items-center gap-1.5 hover:bg-amber-500/10 hover:text-amber-600 dark:hover:text-amber-400 hover:border-amber-500/35 ${quickFilter === 'NEEDS_REVIEW'
+            ? 'bg-[var(--surface-muted)] text-[var(--foreground)] border-[var(--border-strong)] font-semibold'
+            : 'bg-[var(--surface)] text-[var(--muted)] border-[var(--border)] font-medium'
             }`}
         >
           <span>{t('filter_needs_review')}</span>
-          <span className="font-mono text-[10px] px-1 rounded bg-black/10 dark:bg-white/10">{reviewCount}</span>
+          <span className="font-mono text-[10px] px-1 rounded bg-black/5 dark:bg-white/10">{reviewCount}</span>
         </button>
         <button
           type="button"
           onClick={() => setQuickFilter('TOP_MATCH')}
-          className={`px-2.5 py-1 rounded-lg font-medium transition flex items-center gap-1.5 ${quickFilter === 'TOP_MATCH'
-            ? 'bg-emerald-600 text-white shadow-xs font-bold'
-            : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20'
+          className={`px-2.5 py-1 rounded-lg border transition whitespace-nowrap flex items-center gap-1.5 hover:bg-emerald-500/10 hover:text-emerald-600 dark:hover:text-emerald-400 hover:border-emerald-500/35 ${quickFilter === 'TOP_MATCH'
+            ? 'bg-[var(--surface-muted)] text-[var(--foreground)] border-[var(--border-strong)] font-semibold'
+            : 'bg-[var(--surface)] text-[var(--muted)] border-[var(--border)] font-medium'
             }`}
         >
           <span>{t('filter_top_matches')}</span>
-          <span className="font-mono text-[10px] px-1 rounded bg-black/10 dark:bg-white/10">
+          <span className="font-mono text-[10px] px-1 rounded bg-black/5 dark:bg-white/10">
             {applications.filter((a) => (Number(a.screeningRuns?.[0]?.effectiveResult ?? a.screeningRuns?.[0]?.totalResult) || 0) >= 80).length}
           </span>
         </button>
         <button
           type="button"
           onClick={() => setQuickFilter('ZERO_SCORE')}
-          className={`px-2.5 py-1 rounded-lg font-medium transition flex items-center gap-1.5 ${quickFilter === 'ZERO_SCORE'
-            ? 'bg-rose-600 text-white shadow-xs font-bold'
-            : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 hover:bg-rose-500/20'
+          className={`px-2.5 py-1 rounded-lg border transition whitespace-nowrap flex items-center gap-1.5 hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400 hover:border-rose-500/35 ${quickFilter === 'ZERO_SCORE'
+            ? 'bg-[var(--surface-muted)] text-[var(--foreground)] border-[var(--border-strong)] font-semibold'
+            : 'bg-[var(--surface)] text-[var(--muted)] border-[var(--border)] font-medium'
             }`}
         >
           <span>{t('filter_req_failed')}</span>
-          <span className="font-mono text-[10px] px-1 rounded bg-black/10 dark:bg-white/10">
+          <span className="font-mono text-[10px] px-1 rounded bg-black/5 dark:bg-white/10">
             {applications.filter((a) => a.screeningRuns?.length && (Number(a.screeningRuns?.[0]?.effectiveResult ?? a.screeningRuns?.[0]?.totalResult) || 0) === 0).length}
           </span>
         </button>
         <button
           type="button"
           onClick={() => setQuickFilter('INTERVIEW')}
-          className={`px-2.5 py-1 rounded-lg font-medium transition flex items-center gap-1.5 ${quickFilter === 'INTERVIEW'
-            ? 'bg-sky-600 text-white shadow-xs font-bold'
-            : 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20 hover:bg-sky-500/20'
+          className={`px-2.5 py-1 rounded-lg border transition whitespace-nowrap flex items-center gap-1.5 hover:bg-sky-500/10 hover:text-sky-600 dark:hover:text-sky-400 hover:border-sky-500/35 ${quickFilter === 'INTERVIEW'
+            ? 'bg-[var(--surface-muted)] text-[var(--foreground)] border-[var(--border-strong)] font-semibold'
+            : 'bg-[var(--surface)] text-[var(--muted)] border-[var(--border)] font-medium'
             }`}
         >
           <span>{t('filter_interviewing')}</span>
-          <span className="font-mono text-[10px] px-1 rounded bg-black/10 dark:bg-white/10">
+          <span className="font-mono text-[10px] px-1 rounded bg-black/5 dark:bg-white/10">
             {applications.filter((a) => (a.stage || a.status || '').toUpperCase().includes('INTERVIEW')).length}
           </span>
         </button>
