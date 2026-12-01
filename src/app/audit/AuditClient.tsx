@@ -74,19 +74,14 @@ export default function AuditClient({
 
   return (
     <div className="space-y-4 max-w-7xl mx-auto">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1 border-b dark:border-slate-800/80 border-slate-200">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold dark:text-white text-slate-900 tracking-tight">
-              {t('audit_title')}
-            </h1>
-            <span className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold dark:bg-emerald-950/60 bg-emerald-50 dark:text-emerald-300 text-emerald-800 border dark:border-emerald-800/80 border-emerald-200">
-              {t('audit_logs_count').replace('{count}', String(events.length))}
-            </span>
-          </div>
-          <p className="text-xs dark:text-slate-400 text-slate-500 mt-0.5">
-            {t('audit_subtitle')}
-          </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b dark:border-slate-800/80 border-slate-200">
+        <div className="flex items-center gap-2 shrink-0">
+          <h1 className="h-page whitespace-nowrap">
+            {t('audit_title')}
+          </h1>
+          <span className="chip">
+            {events.length}
+          </span>
         </div>
 
         <form onSubmit={submitSearch} className="flex flex-wrap items-center gap-1.5">
@@ -161,13 +156,6 @@ export default function AuditClient({
           {recordScope.matchCount === 0 ? ' — no matching events' : ''}
         </div>
       ) : null}
-
-      <div className="flex items-center justify-end">
-        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg dark:bg-[#17242B] bg-white border dark:border-[#30424A] border-slate-200 text-[11px] font-mono text-emerald-500 font-medium shadow-xs">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-          <span>{t('sha256_verified')}</span>
-        </div>
-      </div>
 
       <div className="dark:bg-[#17242B]/90 bg-[#FFFDF8]/90 dark:border-[#30424A] border-[#D8D2C6] border rounded-xl overflow-hidden shadow-xs">
         <table className="w-full text-left text-xs dark:text-slate-300 text-slate-700">
