@@ -17,6 +17,8 @@ interface TeamClientProps {
 export default function TeamClient({ initialUsers, verifiedDomain, pendingDomain, pendingHost, pendingTxtRecord }: TeamClientProps) {
   const [users, setUsers] = useState<any[]>(initialUsers);
   const [activeTab, setActiveTab] = useState<'staff' | 'candidates'>('staff');
+  const [showPermissionsCol, setShowPermissionsCol] = useState(false);
+  const [expandedUserPerms, setExpandedUserPerms] = useState<string | null>(null);
 
   // Domain claiming state (workspace identity = verified email domain)
   const [claimDomain, setClaimDomain] = useState('');
@@ -316,19 +318,14 @@ export default function TeamClient({ initialUsers, verifiedDomain, pendingDomain
   return (
     <div className="space-y-4 max-w-6xl mx-auto">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1 border-b dark:border-slate-800/80 border-slate-200">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold dark:text-white text-slate-900 tracking-tight">
-              {t('nav_team')}
-            </h1>
-            <span className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-ring)]">
-              {t('team_accounts_badge').replace('{count}', String(users.length))}
-            </span>
-          </div>
-          <p className="text-xs dark:text-slate-400 text-slate-500 mt-0.5">
-            {t('team_subtitle') || t('team_notice_staff')}
-          </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b dark:border-slate-800/80 border-slate-200">
+        <div className="flex items-center gap-2">
+          <h1 className="h-page">
+            {t('nav_team')}
+          </h1>
+          <span className="chip">
+            {users.length}
+          </span>
         </div>
 
         <button
@@ -402,34 +399,46 @@ export default function TeamClient({ initialUsers, verifiedDomain, pendingDomain
       </div>
 
       {/* Segregation Tabs */}
-      <div className="flex items-center gap-2 border-b dark:border-[#30424A] border-slate-200 text-xs font-semibold">
-        <button
-          onClick={() => setActiveTab('staff')}
-          className={`pb-2.5 px-3 flex items-center gap-2 transition border-b-2 ${
-            activeTab === 'staff'
-              ? 'border-[var(--accent)] text-[var(--accent)] font-bold'
-              : 'border-transparent dark:text-slate-400 text-slate-500 hover:text-slate-900 dark:hover:text-white'
-          }`}
-        >
-          <span>{t('tab_internal_staff').replace(/^🏢\s*/, '')}</span>
-          <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-ring)]">
-            {staffMembers.length}
-          </span>
-        </button>
+      <div className="flex items-center justify-between border-b dark:border-[#30424A] border-slate-200 text-xs font-semibold">
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setActiveTab('staff')}
+            className={`pb-2.5 px-3 flex items-center gap-2 transition border-b-2 ${
+              activeTab === 'staff'
+                ? 'border-[var(--accent)] text-[var(--accent)] font-bold'
+                : 'border-transparent dark:text-slate-400 text-slate-500 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            <span>{t('tab_internal_staff').replace(/^🏢\s*/, '')}</span>
+            <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-ring)]">
+              {staffMembers.length}
+            </span>
+          </button>
 
-        <button
-          onClick={() => setActiveTab('candidates')}
-          className={`pb-2.5 px-3 flex items-center gap-2 transition border-b-2 ${
-            activeTab === 'candidates'
-              ? 'border-[var(--accent)] text-[var(--accent)] font-bold'
-              : 'border-transparent dark:text-slate-400 text-slate-500 hover:text-slate-900 dark:hover:text-white'
-          }`}
-        >
-          <span>{t('tab_external_candidates').replace(/^📄\s*/, '')}</span>
-          <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono dark:bg-[#181E2C] bg-slate-100 border dark:border-white/10 border-slate-200">
-            {candidateAccounts.length}
-          </span>
-        </button>
+          <button
+            onClick={() => setActiveTab('candidates')}
+            className={`pb-2.5 px-3 flex items-center gap-2 transition border-b-2 ${
+              activeTab === 'candidates'
+                ? 'border-[var(--accent)] text-[var(--accent)] font-bold'
+                : 'border-transparent dark:text-slate-400 text-slate-500 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            <span>{t('tab_external_candidates').replace(/^📄\s*/, '')}</span>
+            <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono dark:bg-[#181E2C] bg-slate-100 border dark:border-white/10 border-slate-200">
+              {candidateAccounts.length}
+            </span>
+          </button>
+        </div>
+
+        {activeTab === 'staff' && (
+          <button
+            type="button"
+            onClick={() => setShowPermissionsCol(!showPermissionsCol)}
+            className="mb-2 text-[11px] px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--foreground)] transition flex items-center gap-1.5 font-medium shadow-2xs"
+          >
+            <span>{showPermissionsCol ? '👁️ Hide RBAC Permissions' : '🔒 Show RBAC Permissions'}</span>
+          </button>
+        )}
       </div>
 
       {/* Notice Banner */}
@@ -463,14 +472,16 @@ export default function TeamClient({ initialUsers, verifiedDomain, pendingDomain
               <th className="p-3">{activeTab === 'staff' ? t('team_col_employee') : t('team_col_candidate_name')}</th>
               <th className="p-3">{t('team_col_classification')}</th>
               <th className="p-3">{activeTab === 'staff' ? t('team_col_assigned_role') : t('team_col_account_status')}</th>
-              <th className="p-3">{activeTab === 'staff' ? t('team_col_permissions') : t('team_col_portal_access')}</th>
+              {showPermissionsCol && (
+                <th className="p-3">{activeTab === 'staff' ? t('team_col_permissions') : t('team_col_portal_access')}</th>
+              )}
               <th className="p-3 text-right">{t('team_col_actions')}</th>
             </tr>
           </thead>
           <tbody className="divide-y dark:divide-[#30424A]/60 divide-slate-100">
             {displayedUsers.length === 0 ? (
               <tr>
-                <td colSpan={5} className="p-8 text-center text-slate-400 text-xs">
+                <td colSpan={showPermissionsCol ? 5 : 4} className="p-8 text-center text-slate-400 text-xs">
                   {activeTab === 'staff'
                     ? t('team_empty_staff')
                     : t('team_empty_candidates')}
@@ -480,6 +491,9 @@ export default function TeamClient({ initialUsers, verifiedDomain, pendingDomain
               displayedUsers.map((user) => {
                 const roleName = user.roles?.[0]?.name || 'Candidate';
                 const isStaff = roleName !== 'Candidate';
+                const allPerms: string[] = isStaff
+                  ? [...(user.roles?.[0]?.permissions || []), ...(user.customPermissions || [])].filter((val: string, idx: number, arr: string[]) => arr.indexOf(val) === idx)
+                  : [];
 
                 return (
                   <tr key={user.id} className="dark:hover:bg-slate-900/50 hover:bg-slate-50 transition">
@@ -522,11 +536,47 @@ export default function TeamClient({ initialUsers, verifiedDomain, pendingDomain
                         {roleName}
                       </span>
                     </td>
-                    <td className="p-3 font-mono text-[10px] dark:text-slate-400 text-slate-500">
-                      {isStaff
-                        ? [...(user.roles?.[0]?.permissions || []), ...(user.customPermissions || [])].filter((value: string, index: number, all: string[]) => all.indexOf(value) === index).join(', ') || 'No permissions'
-                        : t('team_applicant_portal')}
-                    </td>
+                    {showPermissionsCol && (
+                      <td className="p-3 font-mono text-[10px] dark:text-slate-400 text-slate-500 relative">
+                        {isStaff ? (
+                          <div className="flex items-center gap-1.5">
+                            <span className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-ring)]">
+                              {allPerms.length} perms
+                            </span>
+                            {allPerms.length > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => setExpandedUserPerms(expandedUserPerms === user.id ? null : user.id)}
+                                className="text-[10px] text-[var(--accent)] hover:underline font-semibold"
+                              >
+                                {expandedUserPerms === user.id ? 'Close' : 'View'}
+                              </button>
+                            )}
+                            {expandedUserPerms === user.id && (
+                              <div className="absolute right-0 top-full mt-1 z-40 p-3 rounded-xl bg-[var(--surface)] border border-[var(--border)] shadow-xl w-64 text-[10px] space-y-1.5 animate-in fade-in zoom-in-95 duration-150">
+                                <div className="flex items-center justify-between pb-1 border-b border-[var(--border)]">
+                                  <span className="font-bold text-[var(--foreground)]">Permissions ({allPerms.length})</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => setExpandedUserPerms(null)}
+                                    className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                                  >
+                                    &times;
+                                  </button>
+                                </div>
+                                <div className="flex flex-wrap gap-1 max-h-36 overflow-y-auto pt-1">
+                                  {allPerms.map((p) => (
+                                    <span key={p} className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[9px] font-mono">{p}</span>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          t('team_applicant_portal')
+                        )}
+                      </td>
+                    )}
                     <td className="p-3 text-right">
                       {isStaff ? (
                         <div className="flex items-center justify-end gap-1.5">
