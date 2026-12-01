@@ -105,20 +105,10 @@ export default function AnalyticsClient({ jobs, recruiters, userRole }: Props) {
   return (
     <div className="space-y-5 max-w-[1440px] mx-auto" data-testid="analytics-page">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1 border-b dark:border-slate-800/80 border-slate-200">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold dark:text-white text-slate-900 tracking-tight">
-              {t('nav_analytics') || 'Manager Analytics'}
-            </h1>
-            <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-ring)]">
-              {t('analytics_metrics_badge')}
-            </span>
-          </div>
-          <p className="text-xs dark:text-slate-400 text-slate-500 mt-0.5">
-            {t('analytics_subtitle')}
-          </p>
-        </div>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b dark:border-slate-800/80 border-slate-200">
+        <h1 className="h-page">
+          {t('nav_analytics') || 'Manager Analytics'}
+        </h1>
       </div>
 
       {/* §6.10 Filters: date range, job, department, recruiter, stage */}
