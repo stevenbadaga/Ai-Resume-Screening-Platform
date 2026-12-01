@@ -12,14 +12,14 @@ export default function LandingClient() {
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
       {/* Navbar — public, only brand + sign-in/sign-up + language toggle */}
-      <header className="app-header sticky top-0 z-50 border-b border-[var(--border)] bg-[var(--surface)]/80 backdrop-blur-xl">
+      <header className="app-header sticky top-0 z-50 border-b border-slate-200 dark:border-white/10 bg-white dark:bg-[#111520] shadow-xs">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent)] text-white font-extrabold text-lg shadow-sm">
+          <Link href="/" className="flex items-center gap-2.5 group">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent)] text-white font-extrabold text-lg shadow-sm group-hover:scale-105 transition-all">
               R
             </div>
-            <span className="font-extrabold tracking-tight text-sm sm:text-base">
-              Recruit<span className="text-[var(--accent)]">AI</span>
+            <span className="font-extrabold tracking-tight text-sm sm:text-base text-[var(--foreground)]">
+              Recruit<span className="group-hover:text-[var(--accent)] transition-colors">AI</span>
             </span>
           </Link>
 
@@ -38,9 +38,9 @@ export default function LandingClient() {
           <span className="chip chip-accent !text-[9px] !tracking-[0.18em] uppercase mb-4 inline-block">
             {t('landing_badge')}
           </span>
-          <h1 className="font-extrabold tracking-tight text-3xl sm:text-4xl lg:text-5xl">
+          <h1 className="font-extrabold tracking-tight text-3xl sm:text-4xl lg:text-5xl group cursor-default">
             {t('landing_hero_title_1')}{' '}
-            <span className="bg-gradient-to-r from-[var(--accent)] to-[var(--accent-2)] bg-clip-text text-transparent">
+            <span className="text-inherit group-hover:text-[var(--accent)] group-hover:bg-gradient-to-r group-hover:from-[var(--accent)] group-hover:to-[var(--accent-2)] group-hover:bg-clip-text group-hover:text-transparent transition-all duration-300">
               {t('landing_hero_title_highlight')}
             </span>
           </h1>
