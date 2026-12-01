@@ -104,16 +104,17 @@ export async function POST(req: Request) {
       // Recorded send (spec §6.9): failures are persisted on the
       // Communication row (FAILED + failureInfo) instead of vanishing —
       // previously a broken provider made this endpoint a silent dead end.
+      const recipientName = user.name || email.split('@')[0];
       await sendRecordedEmail(
         {
           to: email,
           template: 'PASSWORD_RESET',
-          data: {},
+          data: { candidateName: recipientName },
           // Attribute the send to the account holder so org-scoped delivery
           // views (admin dashboard) can include password-reset failures.
           senderId: user.id,
         },
-        buildResetEmailBody(resetUrl)
+        buildResetEmailBody(resetUrl, recipientName)
       );
     }
 
