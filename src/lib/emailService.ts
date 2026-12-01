@@ -79,11 +79,42 @@ function escapeHtml(value: string): string {
     .replace(/'/g, '&#39;');
 }
 
-function renderEmailHtml(template: EmailTemplateType, data: EmailPayload['data']): string {
-  const name = escapeHtml(data.candidateName ?? 'there');
-  if (!data.candidateName) {
-    console.warn('[email] no candidateName supplied to template ' + template + ' — sender sees "there".');
+function resolveRecipientName(data: EmailPayload['data'], fallbackTo?: string): string {
+  const direct = data.candidateName?.trim();
+  if (direct && direct.toLowerCase() !== 'there') {
+    return direct;
   }
+  const altName = (data as Record<string, unknown>).recipientName || (data as Record<string, unknown>).userName;
+  if (typeof altName === 'string' && altName.trim()) {
+    return altName.trim();
+  }
+  if (fallbackTo && fallbackTo.includes('@')) {
+    const local = fallbackTo.split('@')[0].replace(/[._-]/g, ' ').replace(/\d+/g, '').trim();
+    if (local.length > 1) {
+      return local.split(' ').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+    }
+  }
+  return data.jobTitle ? 'Applicant' : 'Valued Member';
+}
+
+function renderEmailHeaderHtml(): string {
+  return `<div style="padding-bottom: 20px; margin-bottom: 20px; border-bottom: 1px solid #e2e8f0;">
+    <table cellpadding="0" cellspacing="0" border="0" style="vertical-align: middle;">
+      <tr>
+        <td style="width: 38px; height: 38px; background-color: #006699; border-radius: 10px; text-align: center; vertical-align: middle; color: #ffffff; font-weight: 800; font-size: 20px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+          R
+        </td>
+        <td style="padding-left: 12px; vertical-align: middle;">
+          <span style="font-size: 19px; font-weight: 800; color: #0f172a; letter-spacing: -0.5px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">Recruit<span style="color: #006699;">AI</span></span>
+          <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: #64748b; font-weight: 700; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; margin-top: 2px;">Enterprise Recruitment Platform</div>
+        </td>
+      </tr>
+    </table>
+  </div>`;
+}
+
+function renderEmailHtml(template: EmailTemplateType, data: EmailPayload['data'], recipientEmail?: string): string {
+  const name = escapeHtml(resolveRecipientName(data, recipientEmail));
   const jobTitle = escapeHtml(data.jobTitle ?? '');
   const safe = (v?: string) => escapeHtml(v ?? '');
 
@@ -129,12 +160,12 @@ function renderEmailHtml(template: EmailTemplateType, data: EmailPayload['data']
       if (data.tempPassword) {
         body += `<div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin: 18px 0;">
           <p style="margin: 0 0 6px 0; font-size: 13px; color: #475569;"><strong>Temporary Sign-in Password:</strong></p>
-          <p style="margin: 0; font-size: 24px; letter-spacing: 3px; font-weight: 700; font-family: monospace; color: #E11D48; background: #ffffff; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 6px; display: inline-block;">${safe(data.tempPassword)}</p>
+          <p style="margin: 0; font-size: 24px; letter-spacing: 3px; font-weight: 700; font-family: monospace; color: #006699; background: #ffffff; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 6px; display: inline-block;">${safe(data.tempPassword)}</p>
         </div>`;
       }
       if (data.joinLink) {
         body += `<p style="margin: 22px 0 16px 0;">
-          <a href="${safe(data.joinLink)}" style="background-color: #E11D48; color: #ffffff; font-weight: 600; font-size: 14px; padding: 10px 20px; text-decoration: none; border-radius: 6px; display: inline-block;">Sign In to Workspace &rarr;</a>
+          <a href="${safe(data.joinLink)}" style="background-color: #006699; color: #ffffff; font-weight: 600; font-size: 14px; padding: 10px 20px; text-decoration: none; border-radius: 6px; display: inline-block;">Sign In to Workspace &rarr;</a>
         </p>`;
       }
       body += `<p style="font-size: 12px; color: #64748b; margin-top: 16px;">This temporary credential is for your first login only. You will be prompted to choose a permanent password immediately upon signing in.</p>`;
@@ -142,21 +173,21 @@ function renderEmailHtml(template: EmailTemplateType, data: EmailPayload['data']
     }
     case 'EMAIL_VERIFICATION':
       body += `<p>Please confirm your email address to activate your account.</p>
-        ${data.joinLink ? `<p><a href="${safe(data.joinLink)}">Verify my email address</a></p>` : ''}`;
+        ${data.joinLink ? `<p><a href="${safe(data.joinLink)}" style="color: #006699; font-weight: 600;">Verify my email address</a></p>` : ''}`;
       break;
     case 'EMAIL_VERIFICATION_CODE':
       body += `<p>Your verification code is:</p>
-        <p style="font-size: 32px; letter-spacing: 8px; font-weight: 700; font-family: monospace; color: #E11D48;">${safe(data.verificationCode)}</p>
+        <p style="font-size: 32px; letter-spacing: 8px; font-weight: 700; font-family: monospace; color: #006699;">${safe(data.verificationCode)}</p>
         <p>This code expires in 10 minutes and can be used once. Enter it on the
         verification screen to continue. If you did not request it, you can
         safely ignore this email.</p>`;
       break;
   }
 
-  return `<div style="font-family: sans-serif; padding: 24px; color: #1e293b; max-width: 600px; margin: auto; border: 1px solid #e2e8f0; border-radius: 12px;">
-    <h2 style="color: #E11D48;">RecruitAI</h2>
+  return `<div style="font-family: sans-serif; padding: 24px; color: #1e293b; max-width: 600px; margin: auto; border: 1px solid #e2e8f0; border-radius: 12px; background-color: #ffffff;">
+    ${renderEmailHeaderHtml()}
     ${body}
-    <p style="margin-top: 24px; font-size: 12px; color: #64748b;">Powered by RecruitAI.</p>
+    <p style="margin-top: 24px; font-size: 12px; color: #64748b; border-top: 1px solid #f1f5f9; padding-top: 16px;">Powered by RecruitAI Enterprise Recruitment Platform.</p>
   </div>`;
 }
 
@@ -311,12 +342,12 @@ export async function sendTransactionalEmail(
 
   const subject = SUBJECT_MAP[payload.template](payload.data);
   const html = customHtmlBody
-    ? `<div style="font-family: sans-serif; padding: 24px; color: #1e293b; max-width: 600px; margin: auto; border: 1px solid #e2e8f0; border-radius: 12px;">
-    <h2 style="color: #E11D48;">RecruitAI</h2>
+    ? `<div style="font-family: sans-serif; padding: 24px; color: #1e293b; max-width: 600px; margin: auto; border: 1px solid #e2e8f0; border-radius: 12px; background-color: #ffffff;">
+    ${renderEmailHeaderHtml()}
     ${customHtmlBody}
-    <p style="margin-top: 24px; font-size: 12px; color: #64748b;">Powered by RecruitAI.</p>
+    <p style="margin-top: 24px; font-size: 12px; color: #64748b; border-top: 1px solid #f1f5f9; padding-top: 16px;">Powered by RecruitAI Enterprise Recruitment Platform.</p>
   </div>`
-    : renderEmailHtml(payload.template, payload.data);
+    : renderEmailHtml(payload.template, payload.data, payload.to);
 
   // Provider priority: authenticated Gmail SMTP beats Brevo/Resend when
   // configured — it is the only provider that produces properly signed mail
