@@ -62,23 +62,14 @@ export default function DuplicatesClient({
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
-        <div>
-          <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-            <span className="chip chip-accent font-mono text-[11px] font-bold">
-              {t('duplicates_potential_matches') || 'Duplicate Resolution Center'}
-            </span>
-            <span className="chip text-[11px] font-mono">
-              {duplicates.length} {duplicates.length === 1 ? 'Cluster' : 'Clusters Detected'}
-            </span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--foreground)] tracking-tight">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+        <div className="flex items-center gap-2 flex-wrap">
+          <h1 className="h-page">
             {t('duplicates_title') || 'Candidate Record Deduplication'}
           </h1>
-          <p className="text-xs sm:text-sm text-[var(--muted)] mt-1 max-w-2xl leading-relaxed">
-            {t('duplicates_subtitle') ||
-              'Identifies multi-submission candidate profiles sharing verified email addresses. Human recruiters review and consolidate application histories into a single profile without losing audit traceability.'}
-          </p>
+          <span className="chip">
+            {duplicates.length}
+          </span>
         </div>
 
         {/* Back Link */}
