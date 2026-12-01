@@ -55,13 +55,13 @@ export default function LanguageSelector() {
         aria-expanded={isOpen}
         aria-haspopup="menu"
         aria-label="Select language"
-        className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[var(--surface-muted)] hover:bg-[var(--border)] border border-[var(--border)] text-xs font-mono text-[var(--foreground)] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/40 active:scale-95"
+        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-[#161C2C] hover:bg-slate-100 dark:hover:bg-[#1D253B] border border-slate-200 dark:border-white/15 text-xs font-mono text-slate-800 dark:text-slate-100 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#006699]/40 active:scale-95 shadow-xs"
         title={`Language: ${currentLang.label}`}
       >
         <span className="text-sm" aria-hidden="true">{currentLang.flag}</span>
-        <span className="font-bold uppercase text-[10.5px] tracking-wider">{currentLang.code}</span>
+        <span className="font-bold uppercase text-[11px] tracking-wider">{currentLang.code}</span>
         <svg
-          className={`w-3 h-3 text-[var(--muted)] transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+          className={`w-3 h-3 text-slate-500 dark:text-slate-400 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -75,9 +75,10 @@ export default function LanguageSelector() {
         <div
           role="menu"
           aria-orientation="vertical"
-          className="absolute right-0 mt-2 w-48 rounded-2xl border border-[var(--border)] bg-[var(--surface)]/95 shadow-2xl backdrop-blur-xl overflow-hidden z-50 animate-in fade-in zoom-in-95 duration-150 p-1.5 text-xs"
+          style={{ backgroundColor: 'var(--surface)', opacity: 1 }}
+          className="absolute right-0 mt-2 w-52 rounded-2xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#111520] shadow-2xl overflow-hidden z-[100] p-1.5 text-xs !opacity-100 language-dropdown"
         >
-          <div className="px-2.5 py-1.5 text-[10px] font-semibold text-[var(--muted)] uppercase tracking-wider border-b border-[var(--border)] mb-1">
+          <div className="px-3 py-2 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider border-b border-slate-100 dark:border-white/10 mb-1">
             Choose Language
           </div>
           {LANGUAGES.map((lang) => {
@@ -92,16 +93,16 @@ export default function LanguageSelector() {
                 }}
                 className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-left transition-all ${
                   isSelected
-                    ? 'bg-[var(--accent)] text-white font-bold shadow-sm'
-                    : 'hover:bg-[var(--surface-muted)] text-[var(--foreground)]'
+                    ? 'bg-[#006699] text-white font-bold shadow-sm'
+                    : 'hover:bg-slate-100 dark:hover:bg-[#182032] text-slate-800 dark:text-slate-200'
                 }`}
               >
                 <div className="flex items-center gap-2.5">
                   <span className="text-base" aria-hidden="true">{lang.flag}</span>
-                  <span className="font-medium">{lang.label}</span>
+                  <span className="font-medium text-xs">{lang.label}</span>
                 </div>
                 {isSelected && (
-                  <span className="text-xs font-bold" aria-hidden="true">✓</span>
+                  <span className="text-xs font-bold text-white" aria-hidden="true">✓</span>
                 )}
               </button>
             );
