@@ -106,45 +106,26 @@ export default function DashboardClient({
 
   return (
     <div className="space-y-5 max-w-7xl mx-auto">
-      {/* Branded workspace welcome and primary actions */}
-      <section className="dashboard-hero">
-        <div className="dashboard-hero-content">
-          <div className="flex items-center gap-2 mb-3">
-            <span className="dashboard-hero-mark" aria-hidden="true">
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M4 18V8.5L12 4l8 4.5V18M8 18v-5h8v5M4 9l8 4 8-4" />
-              </svg>
-            </span>
-            <span className="eyebrow">{t('workspace_overview')}</span>
-          </div>
-          <h1 className="dashboard-hero-title">{t('nav_dashboard')}</h1>
-          <p className="dashboard-hero-copy">{t('dashboard_subtitle')}</p>
+      {/* Workspace header & primary actions */}
+      <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+        <h1 className="h-page">{t('nav_dashboard')}</h1>
 
-          <div className="flex flex-wrap items-center gap-2.5 mt-5">
-            <Link href="/candidates" className="btn btn-primary dashboard-hero-primary">
-              {t('btn_review_applications')} <span aria-hidden="true">&rarr;</span>
-            </Link>
-            <button onClick={handleSyncTelemetry} disabled={isSyncing} className="btn btn-secondary dashboard-hero-sync">
-              <svg
-                className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`}
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                aria-hidden="true"
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 00-15.357-2m15.357 2H15" />
-              </svg>
-              <span>{isSyncing ? t('loading') : t('realtime_sync')}</span>
-            </button>
-          </div>
-        </div>
-
-        <div className="hidden lg:flex flex-col items-end justify-center gap-2 text-right relative z-10" aria-hidden="true">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--surface-muted)] border border-[var(--border)] text-xs font-medium text-[var(--muted)] shadow-xs">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="font-semibold text-[var(--foreground)]">Enterprise ATS</span>
-          </div>
-          <p className="text-[11px] font-mono text-[var(--muted)]">Audit Chain Verified • Active Pipeline</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href="/candidates" className="btn btn-primary">
+            {t('btn_review_applications')} <span aria-hidden="true">&rarr;</span>
+          </Link>
+          <button onClick={handleSyncTelemetry} disabled={isSyncing} className="btn btn-secondary">
+            <svg
+              className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`}
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              aria-hidden="true"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 00-15.357-2m15.357 2H15" />
+            </svg>
+            <span>{isSyncing ? t('loading') : t('realtime_sync')}</span>
+          </button>
         </div>
       </section>
 
@@ -228,14 +209,8 @@ export default function DashboardClient({
 
       {/* Spec §6.10: Screening Quality & Reliability Indicators */}
       <div className="panel p-4 space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-[var(--border)] pb-2.5">
-          <div className="flex items-center gap-2 flex-wrap">
-            <h2 className="panel-section-title">{t('telemetry_quality_title')}</h2>
-            <span className="chip chip-accent">{t('telemetry_quality_chip')}</span>
-          </div>
-          <span className="text-[11px] text-[var(--muted)]">
-            {t('telemetry_quality_hint')}
-          </span>
+        <div className="flex items-center justify-between border-b border-[var(--border)] pb-2.5">
+          <h2 className="panel-section-title">{t('telemetry_quality_title')}</h2>
         </div>
 
         <div className={`grid grid-cols-2 sm:grid-cols-3 ${isAdmin ? 'lg:grid-cols-6' : 'lg:grid-cols-5'} gap-2.5 pt-1`}>
@@ -301,11 +276,10 @@ export default function DashboardClient({
           {/* Admin-only ops tile (spec §6.9): failed email deliveries */}
           <Link
             href="/dashboard/email-delivery"
-            className={`p-3 rounded-lg border block transition hover:opacity-90 ${
-              failedEmailDeliveriesCount > 0
+            className={`p-3 rounded-lg border block transition hover:opacity-90 ${failedEmailDeliveriesCount > 0
                 ? 'bg-[color-mix(in_srgb,var(--danger)_10%,var(--surface))] border-[color-mix(in_srgb,var(--danger)_35%,transparent)]'
                 : 'bg-[var(--surface-muted)] border-[var(--border)]'
-            }`}
+              }`}
           >
             <div className="flex items-center justify-between text-[11px] font-medium text-[var(--muted)]">
               <span>{t('metric_failed_emails')}</span>
