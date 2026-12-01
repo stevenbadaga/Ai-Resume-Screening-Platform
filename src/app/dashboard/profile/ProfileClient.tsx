@@ -167,21 +167,9 @@ export default function ProfileClient({ account, candidate }: Props) {
 
   return (
     <div className="max-w-3xl mx-auto space-y-5">
-      {/* Personalized Header */}
+      {/* Header */}
       <div className="pb-3 border-b border-[var(--border)]">
-        <p className="eyebrow mb-1">{isCandidate ? t('profile_workspace_candidate') : (t('profile_workspace_account') || 'Staff Account')}</p>
         <h1 className="h-page">{t('profile_title')}</h1>
-        {/* Personalized greeting for candidates */}
-        {isCandidate && candidate?.firstName && (
-          <p className="text-xs text-[color-mix(in_srgb,var(--accent)_70%,transparent)] mt-0.5">
-            {candidate.firstName.split(' ')[0] ? t('profile_personalized_greeting').replace('{firstName}', candidate.firstName.split(' ')[0]) : t('profile_personalized_greeting').replace('{firstName}', candidate.firstName)}
-          </p>
-        )}
-        <p className="text-xs text-[color-mix(in_srgb,var(--foreground)_60%,transparent)] mt-1">
-          {isCandidate
-            ? t('profile_subtitle')
-            : 'Manage your profile details, contact information, and workspace role.'}
-        </p>
       </div>
 
       {/* Identity card */}
